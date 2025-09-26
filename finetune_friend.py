@@ -1,16 +1,15 @@
 from datasets import load_dataset
 from transformers import AutoTokenizer, AutoModelForCausalLM, Trainer, TrainingArguments
 
-# 1. Загружаем текстовый датасет
+# Загрузка данных для обучения
 dataset = load_dataset("text", data_files={"train": "dialogues.txt"})
 
-# 2. Загружаем токенизатор и модель
-# ⚡ Если обучаем с нуля — ставь distilgpt2, если продолжаем — папку чекпоинта
-model_name = "friend_model"       # <- тут лежит твой последний чекпоинт
+# Загрузка токинизатора и модели
+model_name = "distilgpt2"  #выбор модели
 tokenizer = AutoTokenizer.from_pretrained(model_name)
-tokenizer.pad_token = tokenizer.eos_token  # GPT-2 не имеет pad_token
+tokenizer.pad_token = tokenizer.eos_token  
 
-# 3. Токенизация
+# Токенизация
 def tokenize_fn(example):
     tokens = tokenizer(
         example["text"],
@@ -23,21 +22,21 @@ def tokenize_fn(example):
 
 tokenized = dataset.map(tokenize_fn, batched=True)
 
-# 4. Загружаем модель
+# Загружаем модель
 model = AutoModelForCausalLM.from_pretrained(model_name)
 
-# 5. Параметры обучения
+# Параметры обучения
 args = TrainingArguments(
-    output_dir="friend_model",      # тут trainer будет писать промежуточные чекпоинты
-    learning_rate=5e-5,
+    output_dir="friend_model",
+    learning_rate=5e-5, # Скорорость обучения
     per_device_train_batch_size=2,
-    num_train_epochs=6,
+    num_train_epochs=6, #Кол-во эпох обучения
     weight_decay=0.01,
     save_total_limit=1,
     logging_steps=10,
 )
 
-# 6. Тренер
+# Тренер
 trainer = Trainer(
     model=model,
     args=args,
@@ -45,14 +44,11 @@ trainer = Trainer(
     tokenizer=tokenizer,
 )
 
-# 7. Запуск обучения
-# Если уже есть чекпоинт и нужно продолжить — оставляем resume_from_checkpoint=True
-# trainer.train(resume_from_checkpoint=True)
+# Запуск обучения
+# Если уже есть чекпоинт и нужно продолжить — resume_from_checkpoint=True
+trainer.train()
 
-# 8. Финальное сохранение в НОВУЮ папку
-# Чтобы избежать ошибки блокировки файлов на Windows
-final_dir = "friend_model_final"
-model.save_pretrained(final_dir)
-tokenizer.save_pretrained(final_dir)
+# Сохранение обученной модели
+trainer.save_model("friend_model")
 
-print(f"✅ Финальная модель сохранена в папку: {final_dir}")
+
