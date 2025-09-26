@@ -1,19 +1,19 @@
 from transformers import AutoTokenizer, AutoModelForCausalLM, GenerationConfig
 import torch
 
-model_name = "friend_model_final"  # указываем финальную обученную модель
+model_name = "friend_model_final"  # указать папку модели
 tokenizer = AutoTokenizer.from_pretrained(model_name)
 model = AutoModelForCausalLM.from_pretrained(model_name)
 
 # Ограничение истории
-MAX_HISTORY = 3  # помним последние 6 сообщений (3 User + 3 Friend)
+MAX_HISTORY = 3  
 dialog_history = []
 
 # Конфиг генерации
 gen_config = GenerationConfig(
     do_sample=True,
     top_p=0.9,
-    temperature=0.5,
+    temperature=0.7,
     max_new_tokens=50,
 )
 
@@ -50,3 +50,4 @@ while True:
         break
     reply = chat_with_friend(user_input)
     print(f"Сын: {reply}")
+
